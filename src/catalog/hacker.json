@@ -1,0 +1,319 @@
+{
+  "api_version": "1.0.0",
+  "operations": [
+    {
+      "body": [],
+      "content_type": null,
+      "description": "Returns a single engagement by ID. The engagement must be one the authenticated hacker can take part in; engagements from organizations or programs the hacker is banned from are not found. Requires the `read:engagement_list` scope.",
+      "destructive": false,
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Engagement ID",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "get_engagement",
+      "path": "/v1/engagements/{id}",
+      "read_only": true,
+      "title": "Get engagement",
+      "toolset": "engagements"
+    },
+    {
+      "body": [],
+      "content_type": null,
+      "description": "Returns the published brief of an engagement: the description, targets overview and additional information as raw markdown, the brief's resource attachments, disclosure settings, safe harbor status, collaboration status, industry and reward range. Scope is not included; use `GET /v1/engagements/{id}/scope`. Returns the latest published version unless `version_id` is given. Only the versions listed by `GET /v1/engagements/{id}/brief/versions` are served: versions published before launch and hidden versions are never returned, by id or as the latest, matching the web brief history. Disclosure settings and industry reflect the engagement as it is now, even when an older version is requested. Returns 404 `not_found` when the engagement is not visible to the hacker, 404 `brief_not_published` when it has no such version, and 404 `brief_version_not_found` when `version_id` is unknown, belongs to another engagement, or is a draft, hidden or pre-launch version. Requires the `read:engagement_list` scope.",
+      "destructive": false,
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Engagement ID",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version_id": {
+            "description": "Brief version ID to fetch instead of the latest published version.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "get_engagement_brief",
+      "path": "/v1/engagements/{id}/brief",
+      "read_only": true,
+      "title": "Get engagement brief",
+      "toolset": "engagements"
+    },
+    {
+      "body": [],
+      "content_type": null,
+      "description": "Returns the scope information for a specific engagement, including in-scope targets, out-of-scope information, and VRT scope rules that apply to the engagement. While the engagement is paused (`launch_paused` or `in_progress_paused`), target names and descriptions are returned as the text `REDACTED`, matching the web UI. See the `EngagementScope` schema for exactly which fields are redacted. Returns 404 `not_found` when the engagement is not visible to the hacker, and 404 `scope_not_published` when it has no published scope yet. Requires the `read:engagement_list` scope.",
+      "destructive": false,
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Engagement ID",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "get_engagement_scope",
+      "path": "/v1/engagements/{id}/scope",
+      "read_only": true,
+      "title": "Get engagement scope",
+      "toolset": "engagements"
+    },
+    {
+      "body": [],
+      "content_type": null,
+      "description": "Lists the published announcements for an engagement, newest first. These are the same announcements shown on the engagement brief's Announcements tab. Draft announcements are never returned. Returns 404 `not_found` when the engagement is not visible to the hacker. Requires the `read:engagement_list` scope.",
+      "destructive": false,
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Engagement ID",
+            "format": "uuid",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Number of results per page (default 20). Values outside 1-100 are clamped, and the applied value is returned in `pagination.limit`.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Number of results to skip for pagination (default 0)",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "list_engagement_announcements",
+      "path": "/v1/engagements/{id}/announcements",
+      "read_only": true,
+      "title": "List engagement announcements",
+      "toolset": "engagements"
+    },
+    {
+      "body": [],
+      "content_type": null,
+      "description": "Lists the published brief versions of an engagement, newest first. Hidden and draft versions are not listed. Exactly one version is flagged `latest`: the one `GET /v1/engagements/{id}/brief` returns by default. Use a version's `id` as the `version_id` of that endpoint to fetch it. An engagement with no published versions returns an empty list. Only versions published after launch are listed, as on the web. Without `limit`, 25 versions are returned. `latest` is only set on the first page (`offset` 0). Returns 404 `not_found` when the engagement is not visible to the hacker. Requires the `read:engagement_list` scope.",
+      "destructive": false,
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Engagement ID",
+            "format": "uuid",
+            "type": "string"
+          },
+          "limit": {
+            "default": 25,
+            "description": "Maximum number of versions to return. Values are clamped to 1-100.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Number of versions to skip.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "list_engagement_brief_versions",
+      "path": "/v1/engagements/{id}/brief/versions",
+      "read_only": true,
+      "title": "List engagement brief versions",
+      "toolset": "engagements"
+    },
+    {
+      "body": [],
+      "content_type": null,
+      "description": "Lists engagements the authenticated hacker can take part in, public and private, newest first. Requires the `read:engagement_list` scope.",
+      "destructive": false,
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "description": "Number of results per page (max 100).",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Number of results to skip for pagination (default 0)",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "list_engagements",
+      "path": "/v1/engagements",
+      "read_only": true,
+      "title": "List engagements",
+      "toolset": "engagements"
+    },
+    {
+      "body": [],
+      "content_type": null,
+      "description": "Returns details for a specific submission owned by the authenticated hacker, including its state, severity, whether it needs the hacker's action, and the activities visible to the hacker. Use `include=activities` to sideload the activities in `included`. Returns 404 `submission_not_found` when the submission does not exist, is not the hacker's, or belongs to an engagement the hacker can no longer access. Requires the `read:submissions` scope.",
+      "destructive": false,
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Submission ID",
+            "format": "uuid",
+            "type": "string"
+          },
+          "include": {
+            "description": "Comma-separated relationships to sideload in `included`. Unsupported values return 400 `invalid_include`.",
+            "enum": [
+              "activities"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "get_submission",
+      "path": "/v1/submissions/{id}",
+      "read_only": true,
+      "title": "Get submission",
+      "toolset": "submissions"
+    },
+    {
+      "body": [],
+      "content_type": null,
+      "description": "Lists all submissions accessible to the authenticated hacker. Supports filtering, sorting, and pagination. Returns submissions with their state, severity, whether they need action, and last activity timestamp. Requires the `read:submissions` scope.",
+      "destructive": false,
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "engagement_id": {
+            "description": "Filter by engagement ID",
+            "format": "uuid",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "description": "Number of results per page (default 20). Values outside 1-100 are clamped.",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "needs_action": {
+            "description": "Filter to only submissions with an active researcher blocker when set to 'true'",
+            "enum": [
+              "true",
+              "false"
+            ],
+            "type": "string"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Number of results to skip for pagination (default 0)",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "severity": {
+            "description": "Filter by severity level. `p2_high` and `p2_severe` both match priority 2. Unsupported values return 400 `invalid_severity`.",
+            "enum": [
+              "p1_critical",
+              "p2_high",
+              "p2_severe",
+              "p3_moderate",
+              "p4_low",
+              "p5_informational"
+            ],
+            "type": "string"
+          },
+          "sort": {
+            "description": "Sort field with optional '-' prefix for descending order (e.g., '-created_at', 'priority'). Default is '-created_at'. Unsupported values return 400 `invalid_sort`.",
+            "enum": [
+              "-created_at",
+              "created_at",
+              "-updated_at",
+              "updated_at",
+              "-priority",
+              "priority",
+              "-last_activity_at",
+              "last_activity_at",
+              "-substate",
+              "substate"
+            ],
+            "type": "string"
+          },
+          "state": {
+            "description": "Filter by submission state. `nue` is accepted as an alias of `new`. Unsupported values return 400 `invalid_state`.",
+            "enum": [
+              "new",
+              "nue",
+              "out_of_scope",
+              "not_applicable",
+              "not_reproducible",
+              "triaged",
+              "unresolved",
+              "resolved",
+              "informational"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "method": "GET",
+      "name": "list_submissions",
+      "path": "/v1/submissions",
+      "read_only": true,
+      "title": "List submissions",
+      "toolset": "submissions"
+    }
+  ]
+}
